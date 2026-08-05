@@ -2,19 +2,22 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { otpStore } from "@/lib/otpStore";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+
+export const dynamic = "force-dynamic";
 
 export async function POST(req) {
   try {
     const { email } = await req.json();
 
-    
     if (!email) {
       return NextResponse.json(
         { success: false, message: "Email is required" },
         { status: 400 }
       );
     }
+
+    
+    const resend = new Resend(process.env.RESEND_API_KEY);
 
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
@@ -24,10 +27,9 @@ export async function POST(req) {
       verified: false,
     });
 
-    
     const data = await resend.emails.send({
       from: "onboarding@resend.dev",
-      to: [email], 
+      to: [email],
       subject: "Password Reset OTP",
       html: `
         <h2>Password Reset OTP</h2>
